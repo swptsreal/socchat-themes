@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "SocChat Theme & Effects",
+  "version": "2.0.0",
+  "description": "Bộ 5 chủ đề 2D dịu mắt (Giáng Sinh, Mùa Đông, Tết, Anh Đào, Thu) kèm hiệu ứng tuyết rơi, pháo hoa và tùy chỉnh nền cho SocChat.",
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://socchat.vn/*",
+    "https://socchat.vnpaytest.vn/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "SocChat Giao Diện & Hiệu Ứng",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://socchat.vn/*",
+        "https://socchat.vnpaytest.vn/*"
+      ],
+      "js": [
+        "shared/themes-art.js",
+        "shared/defaults.js",
+        "effects.js",
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SocChat Giao Diện &amp; Hiệu Ứng</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div>
+          <h1>SocChat Chủ Đề 2D</h1>
+          <p class="subtitle">socchat.vn · socchat.vnpaytest.vn</p>
+        </div>
+      </div>
+      <label class="switch" title="Bật / tắt toàn bộ giao diện tùy chỉnh">
+        <input type="checkbox" id="globalToggle" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <main id="controlsWrap" class="content">
+      <section class="section">
+        <div class="section-head">
+          <h2>5 Chủ đề 2D dịu mắt</h2>
+          <button type="button" id="resetAllBtn" class="btn-link">Khôi phục mặc định</button>
+        </div>
+        <div id="themeGrid" class="theme-grid"></div>
+
+        <div id="themeIntensityBox" class="panel-card">
+          <div class="range-row">
+            <label for="themeIntensity">Độ rõ họa tiết 2D</label>
+            <input type="range" id="themeIntensity" min="20" max="100" step="5" value="75" />
+            <span id="themeIntensityVal" class="range-val">75%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Hiệu ứng động (Tuyết / Hoa rơi)</h2>
+          <label class="mini-check">
+            <input type="checkbox" id="effectToggle" />
+            <span>Bật hiệu ứng</span>
+          </label>
+        </div>
+        <div id="effectCard" class="panel-card stack">
+          <div class="field-row">
+            <label for="effectType">Kiểu hiệu ứng</label>
+            <select id="effectType" class="select-input"></select>
+          </div>
+          <div class="field-row">
+            <span>Phạm vi</span>
+            <div class="seg-group" id="effectScopeGroup">
+              <button type="button" class="seg-btn" data-scope="page">Toàn trang</button>
+              <button type="button" class="seg-btn" data-scope="chat">Chỉ khung chat</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <span>Mật độ</span>
+            <div class="seg-group" id="effectDensityGroup">
+              <button type="button" class="seg-btn" data-density="low">Nhẹ</button>
+              <button type="button" class="seg-btn" data-density="medium">Vừa</button>
+              <button type="button" class="seg-btn" data-density="high">Sinh động</button>
+            </div>
+          </div>
+          <div id="santaRow" class="field-row santa-row">
+            <label for="santaInterval">Ông già Noel</label>
+            <div class="santa-controls">
+              <select id="santaInterval" class="select-input select-sm"></select>
+              <button type="button" id="previewSantaBtn" class="btn-secondary">🎅 Thử</button>
+            </div>
+          </div>
+          <div id="fireworkRow" class="field-row santa-row">
+            <label for="fireworkInterval">Pháo hoa Tết</label>
+            <div class="santa-controls">
+              <select id="fireworkInterval" class="select-input select-sm"></select>
+              <button type="button" id="previewFireworkBtn" class="btn-secondary">🎆 Thử</button>
+            </div>
+          </div>
+          <div id="sakuraRow" class="field-row santa-row">
+            <label for="sakuraInterval">Gió hoa &amp; Bướm</label>
+            <div class="santa-controls">
+              <select id="sakuraInterval" class="select-input select-sm"></select>
+              <button type="button" id="previewSakuraBtn" class="btn-secondary">🌸 Thử</button>
+            </div>
+          </div>
+          <div id="winterRow" class="field-row santa-row">
+            <label for="winterInterval">Cực quang &amp; Tuyết</label>
+            <div class="santa-controls">
+              <select id="winterInterval" class="select-input select-sm"></select>
+              <button type="button" id="previewWinterBtn" class="btn-secondary">❄️ Thử</button>
+            </div>
+          </div>
+          <div id="autumnRow" class="field-row santa-row">
+            <label for="autumnInterval">Gió thu &amp; Chim</label>
+            <div class="santa-controls">
+              <select id="autumnInterval" class="select-input select-sm"></select>
+              <button type="button" id="previewAutumnBtn" class="btn-secondary">🍁 Thử</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <details class="accordion">
+        <summary class="accordion-head">
+          <span>Ảnh nền khung chat riêng</span>
+          <span class="accordion-hint">Tùy chọn</span>
+        </summary>
+        <div class="accordion-body">
+          <div class="section-head">
+            <span class="hint-text">Ghi đè ảnh nền vùng tin nhắn</span>
+            <label class="mini-check">
+              <input type="checkbox" id="wallpaperToggle" />
+              <span>Bật ảnh riêng</span>
+            </label>
+          </div>
+          <div class="wallpaper-card">
+            <div class="url-apply-row">
+              <input
+                type="url"
+                id="wallpaperUrl"
+                class="text-input"
+                placeholder="Dán URL ảnh (https://...)"
+              />
+              <button type="button" id="applyWallpaperUrlBtn" class="btn-primary-sm">Áp dụng</button>
+            </div>
+            <div class="wallpaper-actions">
+              <button type="button" id="openPickerBtn" class="btn-secondary">
+                Chọn ảnh từ máy…
+              </button>
+              <button type="button" id="clearWallpaperBtn" class="btn-ghost">Xóa ảnh</button>
+            </div>
+            <div id="wallpaperPreviewWrap" class="wallpaper-preview-wrap">
+              <img id="wallpaperPreview" class="wallpaper-preview" alt="Ảnh nền khung chat hiện tại" />
+            </div>
+            <div class="range-row">
+              <label for="wallpaperOverlay">Độ phủ dịu mắt</label>
+              <input type="range" id="wallpaperOverlay" min="0" max="85" step="5" value="40" />
+              <span id="wallpaperOverlayVal" class="range-val">40%</span>
+            </div>
+            <div id="wallpaperStatus" class="status-hint" aria-live="polite"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary class="accordion-head">
+          <span>Chỉnh màu nền từng thành phần</span>
+          <span id="activeOverridesBadge" class="accordion-hint">Nâng cao</span>
+        </summary>
+        <div class="accordion-body">
+          <div id="componentList" class="component-list"></div>
+        </div>
+      </details>
+    </main>
+
+    <footer class="footer">
+      <span id="saveStatus" class="save-status">Chọn chủ đề để áp dụng ngay lên SocChat</span>
+    </footer>
+  </div>
+
+  <script src="shared/themes-art.js"></script>
+  <script src="shared/defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
