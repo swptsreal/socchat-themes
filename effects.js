@@ -114,6 +114,8 @@
         document.body.appendChild(canvas);
       }
       ctx = canvas.getContext("2d");
+      width = 0;
+      height = 0;
     }
     return canvas;
   }
@@ -134,11 +136,18 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const nextW = Math.max(1, Math.round(rect.width));
     const nextH = Math.max(1, Math.round(rect.height));
-    if (width !== nextW || height !== nextH) {
+    const targetBmpW = Math.round(nextW * dpr);
+    const targetBmpH = Math.round(nextH * dpr);
+    if (
+      width !== nextW ||
+      height !== nextH ||
+      canvas.width !== targetBmpW ||
+      canvas.height !== targetBmpH
+    ) {
       width = nextW;
       height = nextH;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      canvas.width = targetBmpW;
+      canvas.height = targetBmpH;
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     return true;
@@ -1945,6 +1954,8 @@
       canvas = null;
       ctx = null;
     }
+    width = 0;
+    height = 0;
     particles = [];
     stars = [];
   }

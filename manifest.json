@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SocChat Theme & Effects",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Bộ 5 chủ đề 2D dịu mắt (Giáng Sinh, Mùa Đông, Tết, Anh Đào, Thu) kèm hiệu ứng tuyết rơi, pháo hoa và tùy chỉnh nền cho SocChat.",
   "permissions": [
     "storage",

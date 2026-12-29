@@ -143,8 +143,8 @@
           pinCountBg: "rgba(255, 255, 255, 0.90)",
           dayPillBg: "rgba(218, 235, 248, 0.90)",
           unreadPillBg: "rgba(214, 69, 65, 0.16)",
-          incomingBubbleBg: "rgba(255, 255, 255, 0.95)",
-          outgoingBubbleBg: "rgba(220, 238, 252, 0.94)",
+          incomingBubbleBg: "rgba(232, 240, 246, 0.94)",
+          outgoingBubbleBg: "rgba(212, 237, 224, 0.94)",
           composerBg: "rgba(255, 255, 255, 0.92)",
           primaryBtn: "#2f7d57",
           modalBg: "#ffffff",
@@ -200,8 +200,8 @@
           pinCountBg: "rgba(255, 255, 255, 0.90)",
           dayPillBg: "rgba(218, 232, 244, 0.92)",
           unreadPillBg: "rgba(74, 127, 168, 0.18)",
-          incomingBubbleBg: "rgba(255, 255, 255, 0.96)",
-          outgoingBubbleBg: "rgba(220, 235, 247, 0.95)",
+          incomingBubbleBg: "rgba(232, 239, 246, 0.94)",
+          outgoingBubbleBg: "rgba(208, 229, 246, 0.95)",
           composerBg: "rgba(255, 255, 255, 0.94)",
           primaryBtn: "#4a7fa8",
           modalBg: "#f7fafd",
@@ -257,8 +257,8 @@
           pinCountBg: "rgba(255, 255, 255, 0.88)",
           dayPillBg: "rgba(240, 224, 206, 0.88)",
           unreadPillBg: "rgba(204, 66, 56, 0.16)",
-          incomingBubbleBg: "rgba(255, 253, 249, 0.95)",
-          outgoingBubbleBg: "rgba(252, 235, 212, 0.94)",
+          incomingBubbleBg: "rgba(244, 234, 222, 0.94)",
+          outgoingBubbleBg: "rgba(250, 224, 196, 0.95)",
           composerBg: "rgba(255, 253, 249, 0.92)",
           primaryBtn: "#cc4238",
           modalBg: "#fdf9f4",
@@ -314,8 +314,8 @@
           pinCountBg: "rgba(255, 255, 255, 0.90)",
           dayPillBg: "rgba(240, 228, 234, 0.92)",
           unreadPillBg: "rgba(196, 107, 141, 0.16)",
-          incomingBubbleBg: "rgba(255, 255, 255, 0.96)",
-          outgoingBubbleBg: "rgba(245, 230, 237, 0.95)",
+          incomingBubbleBg: "rgba(241, 234, 239, 0.94)",
+          outgoingBubbleBg: "rgba(245, 221, 233, 0.95)",
           composerBg: "rgba(255, 254, 254, 0.94)",
           primaryBtn: "#c46b8d",
           modalBg: "#fdfafc",
@@ -371,8 +371,8 @@
           pinCountBg: "rgba(255, 255, 255, 0.90)",
           dayPillBg: "rgba(237, 221, 200, 0.92)",
           unreadPillBg: "rgba(196, 98, 52, 0.17)",
-          incomingBubbleBg: "rgba(255, 254, 251, 0.96)",
-          outgoingBubbleBg: "rgba(246, 231, 210, 0.95)",
+          incomingBubbleBg: "rgba(241, 233, 221, 0.94)",
+          outgoingBubbleBg: "rgba(246, 224, 196, 0.95)",
           composerBg: "rgba(255, 253, 250, 0.94)",
           primaryBtn: "#c46234",
           modalBg: "#fdfaf5",
@@ -520,6 +520,63 @@
     const alpha = clampNumber(opacityPercent, 0, 100, 100) / 100;
     if (alpha >= 1) return safeHex;
     return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+  }
+
+  function parseCssColorToHexOpacity(cssColor, fallbackHex = "#ffffff", fallbackOpacity = 100) {
+    if (typeof cssColor !== "string") {
+      return { color: fallbackHex, opacity: fallbackOpacity };
+    }
+    const trimmed = cssColor.trim();
+    if (isValidHex(trimmed)) {
+      return { color: trimmed.toLowerCase(), opacity: 100 };
+    }
+    const rgbaMatch = trimmed.match(
+      /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9.]+))?\s*\)$/i
+    );
+    if (rgbaMatch) {
+      const toHex = (n) => clampNumber(n, 0, 255, 0).toString(16).padStart(2, "0");
+      const color = `#${toHex(rgbaMatch[1])}${toHex(rgbaMatch[2])}${toHex(rgbaMatch[3])}`;
+      const alpha = rgbaMatch[4] !== undefined ? Number(rgbaMatch[4]) : 1;
+      const opacity = clampNumber(Math.round(alpha * 100), 10, 100, fallbackOpacity);
+      return { color, opacity };
+    }
+    return { color: fallbackHex, opacity: fallbackOpacity };
+  }
+
+  function getThemeComponentDefaults(themeId, mode = "light") {
+    const theme = getThemeById(themeId);
+    const map = {};
+    if (!theme) {
+      for (const comp of COMPONENTS) {
+        map[comp.key] = { color: comp.defaultColor, opacity: comp.defaultOpacity };
+      }
+      return map;
+    }
+
+    const p = mode === "dark" ? theme.palette.dark : theme.palette.light;
+    const sourceByKey = {
+      pageBg: p.canvasBg,
+      headerBg: p.headerBg,
+      searchBg: p.searchBg,
+      sidebarBg: p.panelBg,
+      sidebarActiveBg: p.sidebarActiveBg,
+      chatBg: p.chatBg,
+      chatHeaderBg: p.chatHeaderBg,
+      pinnedBg: p.pinnedBg,
+      incomingBubbleBg: p.incomingBubbleBg,
+      outgoingBubbleBg: p.outgoingBubbleBg,
+      composerBg: p.composerBg,
+      rightPanelBg: p.panelBg
+    };
+
+    for (const comp of COMPONENTS) {
+      map[comp.key] = parseCssColorToHexOpacity(
+        sourceByKey[comp.key],
+        comp.defaultColor,
+        comp.defaultOpacity
+      );
+    }
+    return map;
   }
 
   function sanitizeImageUrl(rawUrl) {
@@ -892,6 +949,8 @@ html:root:not([data-theme="dark"]) {
     mergeConfig,
     resolveActiveEffectType,
     hexToRgba,
+    parseCssColorToHexOpacity,
+    getThemeComponentDefaults,
     sanitizeImageUrl,
     buildCustomCss
   };

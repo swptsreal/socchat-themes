@@ -451,46 +451,77 @@ body {
 .wallpaper-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
-.url-apply-row {
+.wallpaper-slot {
+  position: relative;
+}
+
+.wallpaper-upload-btn {
+  width: 100%;
   display: flex;
-  gap: 6px;
-}
-
-.url-apply-row .text-input {
-  flex: 1;
-  min-width: 0;
-}
-
-.btn-primary-sm {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 10px;
-  border-radius: 7px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 15px 12px;
+  border: 1.5px dashed #93c5fd;
+  border-radius: 10px;
+  background: #f0f7ff;
+  color: #1d4ed8;
   cursor: pointer;
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: #fff;
-  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.btn-primary-sm:hover {
-  background: #1d4ed8;
+.wallpaper-upload-btn:hover {
+  background: #e0effe;
+  border-color: var(--primary);
+}
+
+.wallpaper-slot.has-img .wallpaper-upload-btn {
+  display: none;
+}
+
+.upload-icon {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 2px;
+}
+
+.upload-title {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.upload-hint {
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .wallpaper-preview-wrap {
+  position: relative;
   display: none;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
-  border: 1px solid var(--border);
-  height: 76px;
+  border: 1.5px solid #93c5fd;
+  height: 102px;
   background: var(--surface-soft);
 }
 
-.wallpaper-preview-wrap.has-img {
+.wallpaper-slot.has-img .wallpaper-preview-wrap {
   display: block;
+}
+
+.wallpaper-thumb-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
 }
 
 .wallpaper-preview {
@@ -498,6 +529,52 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.thumb-change-pill {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+.trash-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(220, 38, 38, 0.88);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+
+.trash-btn:hover {
+  background: #b91c1c;
+  transform: scale(1.05);
+}
+
+.trash-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.range-row.is-muted {
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .mini-check {

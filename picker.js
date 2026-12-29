@@ -155,10 +155,10 @@
   clearBtn.addEventListener("click", () => saveWallpaperDataUrl("", ""));
   closeBtn.addEventListener("click", () => window.close());
 
-  // Load existing preview if set
+  // Load existing preview if active
   chrome.storage.local.get([STORAGE_KEY], (result) => {
     const config = mergeConfig(result[STORAGE_KEY]);
-    if (config.wallpaper.url) {
+    if (config.wallpaper.enabled && config.wallpaper.url) {
       previewImg.src = config.wallpaper.url;
       previewWrap.classList.add("has-img");
     }

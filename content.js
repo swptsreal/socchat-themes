@@ -85,7 +85,8 @@
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (!msg || typeof msg !== "object") return;
     if (msg.type === "SOCCHAT_PING") {
-      sendResponse({ ok: true });
+      const mode = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      sendResponse({ ok: true, mode });
       return;
     }
     if (msg.type === "SOCCHAT_APPLY_CONFIG") {

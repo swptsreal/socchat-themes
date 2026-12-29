@@ -12,7 +12,7 @@
     AUTUMN_INTERVAL_OPTIONS,
     createDefaultConfig,
     mergeConfig,
-    sanitizeImageUrl
+    getThemeComponentDefaults
   } = globalThis.SocchatBgCustomizer;
   const { getThemeSvgUri } = globalThis.SocchatThemesArt;
 
@@ -52,21 +52,42 @@
   const componentList = document.getElementById("componentList");
   const activeOverridesBadge = document.getElementById("activeOverridesBadge");
   const resetAllBtn = document.getElementById("resetAllBtn");
-  const wallpaperToggle = document.getElementById("wallpaperToggle");
-  const wallpaperUrl = document.getElementById("wallpaperUrl");
-  const applyWallpaperUrlBtn = document.getElementById("applyWallpaperUrlBtn");
+  const wallpaperBadge = document.getElementById("wallpaperBadge");
+  const wallpaperSlot = document.getElementById("wallpaperSlot");
   const openPickerBtn = document.getElementById("openPickerBtn");
+  const changeWallpaperBtn = document.getElementById("changeWallpaperBtn");
   const clearWallpaperBtn = document.getElementById("clearWallpaperBtn");
-  const wallpaperPreviewWrap = document.getElementById("wallpaperPreviewWrap");
   const wallpaperPreview = document.getElementById("wallpaperPreview");
+  const wallpaperOverlayRow = document.getElementById("wallpaperOverlayRow");
   const wallpaperOverlay = document.getElementById("wallpaperOverlay");
   const wallpaperOverlayVal = document.getElementById("wallpaperOverlayVal");
   const wallpaperStatus = document.getElementById("wallpaperStatus");
   const saveStatus = document.getElementById("saveStatus");
 
   let currentConfig = createDefaultConfig();
+  let socchatMode =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
   let saveTimer = null;
   let statusResetTimer = null;
+
+  async function detectActiveSocchatMode() {
+    if (!chrome.tabs || !chrome.tabs.query) return socchatMode;
+    try {
+      const tabs = await chrome.tabs.query({ url: TARGET_URL_PATTERNS });
+      const activeTab = tabs.find((t) => t.active) || tabs[0];
+      if (!activeTab || !activeTab.id) return socchatMode;
+      const res = await chrome.tabs.sendMessage(activeTab.id, { type: "SOCCHAT_PING" });
+      if (res && (res.mode === "dark" || res.mode === "light")) {
+        socchatMode = res.mode;
+      }
+    } catch (_err) {
+      // Fallback to OS color scheme
+    }
+    return socchatMode;
+  }
 
   function showSavedFeedback(message) {
     saveStatus.textContent = message || "Đã áp dụng trực tiếp lên SocChat";
@@ -241,11 +262,17 @@
       card.addEventListener("click", () => {
         currentConfig.enabled = true;
         currentConfig.activeThemeId = theme.id;
-        // Clear stale manual solid-color overrides so the cohesive 2D theme applies cleanly
+        // Clear stale manual overrides and prefill component pickers with the active theme's real palette
+        const themeDefaults = getThemeComponentDefaults(theme.id, socchatMode);
         for (const comp of COMPONENTS) {
-          currentConfig.components[comp.key].enabled = false;
+          currentConfig.components[comp.key] = {
+            enabled: false,
+            color: themeDefaults[comp.key].color,
+            opacity: themeDefaults[comp.key].opacity
+          };
         }
         currentConfig.wallpaper.enabled = false;
+        currentConfig.wallpaper.url = "";
 
         renderState();
         persistConfig(true, `Đã áp dụng ${theme.badge} ${theme.name}`);
@@ -294,9 +321,17 @@
 
   function renderComponentRows() {
     componentList.innerHTML = "";
+    const themeDefaults = getThemeComponentDefaults(currentConfig.activeThemeId, socchatMode);
 
     for (const comp of COMPONENTS) {
       const state = currentConfig.components[comp.key];
+      const baseSpec = themeDefaults[comp.key] || {
+        color: comp.defaultColor,
+        opacity: comp.defaultOpacity
+      };
+      // When not manually overridden, display the active theme's real color & opacity
+      const shownColor = state.enabled ? state.color : baseSpec.color;
+      const shownOpacity = state.enabled ? state.opacity : baseSpec.opacity;
 
       const item = document.createElement("div");
       item.className = "comp-item" + (state.enabled ? " is-active" : "");
@@ -325,13 +360,13 @@
       const colorPicker = document.createElement("input");
       colorPicker.type = "color";
       colorPicker.className = "color-picker";
-      colorPicker.value = state.color;
+      colorPicker.value = shownColor;
       colorPicker.title = "Chọn màu nền";
 
       const hexInput = document.createElement("input");
       hexInput.type = "text";
       hexInput.className = "hex-input";
-      hexInput.value = state.color.toUpperCase();
+      hexInput.value = shownColor.toUpperCase();
       hexInput.maxLength = 7;
       hexInput.spellcheck = false;
       hexInput.setAttribute("aria-label", `Mã màu ${comp.label}`);
@@ -339,7 +374,7 @@
       const resetOne = document.createElement("button");
       resetOne.type = "button";
       resetOne.className = "reset-one";
-      resetOne.title = "Khôi phục thành phần này";
+      resetOne.title = "Khôi phục về màu của chủ đề hiện tại";
       resetOne.textContent = "↺";
 
       controls.appendChild(colorPicker);
@@ -365,12 +400,12 @@
       opacityRange.min = "10";
       opacityRange.max = "100";
       opacityRange.step = "5";
-      opacityRange.value = String(state.opacity);
+      opacityRange.value = String(shownOpacity);
       opacityRange.title = "Độ đậm màu nền";
 
       const opacityVal = document.createElement("span");
       opacityVal.className = "opacity-val";
-      opacityVal.textContent = `${state.opacity}%`;
+      opacityVal.textContent = `${shownOpacity}%`;
 
       opacityWrap.appendChild(opacityRange);
       opacityWrap.appendChild(opacityVal);
@@ -382,6 +417,10 @@
       item.appendChild(bottom);
 
       checkbox.addEventListener("change", () => {
+        if (checkbox.checked && !state.enabled) {
+          state.color = colorPicker.value.toLowerCase();
+          state.opacity = Number(opacityRange.value);
+        }
         state.enabled = checkbox.checked;
         item.classList.toggle("is-active", state.enabled);
         updateOverridesBadge();
@@ -389,6 +428,9 @@
       });
 
       colorPicker.addEventListener("input", () => {
+        if (!state.enabled) {
+          state.opacity = Number(opacityRange.value);
+        }
         state.color = colorPicker.value.toLowerCase();
         state.enabled = true;
         checkbox.checked = true;
@@ -402,6 +444,9 @@
         const val = hexInput.value.trim();
         const normalized = val.startsWith("#") ? val : `#${val}`;
         if (/^#[0-9a-fA-F]{6}$/.test(normalized)) {
+          if (!state.enabled) {
+            state.opacity = Number(opacityRange.value);
+          }
           state.color = normalized.toLowerCase();
           state.enabled = true;
           checkbox.checked = true;
@@ -411,11 +456,14 @@
           updateOverridesBadge();
           persistConfig(true);
         } else {
-          hexInput.value = state.color.toUpperCase();
+          hexInput.value = (state.enabled ? state.color : baseSpec.color).toUpperCase();
         }
       });
 
       opacityRange.addEventListener("input", () => {
+        if (!state.enabled) {
+          state.color = colorPicker.value.toLowerCase();
+        }
         state.opacity = Number(opacityRange.value);
         opacityVal.textContent = `${state.opacity}%`;
         if (!state.enabled) {
@@ -428,9 +476,14 @@
       });
 
       resetOne.addEventListener("click", () => {
+        const latestBase =
+          getThemeComponentDefaults(currentConfig.activeThemeId, socchatMode)[comp.key] || {
+            color: comp.defaultColor,
+            opacity: comp.defaultOpacity
+          };
         state.enabled = false;
-        state.color = comp.defaultColor;
-        state.opacity = comp.defaultOpacity;
+        state.color = latestBase.color;
+        state.opacity = latestBase.opacity;
         checkbox.checked = false;
         colorPicker.value = state.color;
         hexInput.value = state.color.toUpperCase();
@@ -447,6 +500,24 @@
     updateOverridesBadge();
   }
 
+  function renderWallpaperSlot() {
+    const hasActiveWallpaper = Boolean(currentConfig.wallpaper.enabled && currentConfig.wallpaper.url);
+    wallpaperSlot.classList.toggle("has-img", hasActiveWallpaper);
+    wallpaperOverlayRow.classList.toggle("is-muted", !hasActiveWallpaper);
+    wallpaperBadge.textContent = hasActiveWallpaper ? "Đang dùng" : "Tùy chọn";
+
+    if (hasActiveWallpaper) {
+      wallpaperPreview.src = currentConfig.wallpaper.url;
+      setWallpaperMessage("");
+    } else {
+      wallpaperPreview.removeAttribute("src");
+      setWallpaperMessage("");
+    }
+
+    wallpaperOverlay.value = String(currentConfig.wallpaper.overlay);
+    wallpaperOverlayVal.textContent = `${currentConfig.wallpaper.overlay}%`;
+  }
+
   function renderState() {
     globalToggle.checked = currentConfig.enabled;
     controlsWrap.classList.toggle("is-disabled", !currentConfig.enabled);
@@ -459,32 +530,7 @@
     themeIntensityVal.textContent = `${currentConfig.themeIntensity}%`;
 
     renderEffectControls();
-
-    wallpaperToggle.checked = currentConfig.wallpaper.enabled;
-    const urlVal = currentConfig.wallpaper.url || "";
-    if (urlVal.startsWith("data:image/")) {
-      wallpaperUrl.value = "";
-      wallpaperUrl.placeholder = "Đang dùng ảnh tải lên từ máy";
-      wallpaperPreview.src = urlVal;
-      wallpaperPreviewWrap.classList.add("has-img");
-      setWallpaperMessage("Đã tải ảnh từ máy tính");
-    } else if (urlVal) {
-      wallpaperUrl.value = urlVal;
-      wallpaperUrl.placeholder = "Dán URL ảnh (https://...)";
-      wallpaperPreview.src = urlVal;
-      wallpaperPreviewWrap.classList.add("has-img");
-      setWallpaperMessage("Đang dùng ảnh từ URL");
-    } else {
-      wallpaperUrl.value = "";
-      wallpaperUrl.placeholder = "Dán URL ảnh (https://...)";
-      wallpaperPreview.removeAttribute("src");
-      wallpaperPreviewWrap.classList.remove("has-img");
-      setWallpaperMessage("");
-    }
-
-    wallpaperOverlay.value = String(currentConfig.wallpaper.overlay);
-    wallpaperOverlayVal.textContent = `${currentConfig.wallpaper.overlay}%`;
-
+    renderWallpaperSlot();
     renderComponentRows();
   }
 
@@ -675,53 +721,7 @@
     }
   });
 
-  wallpaperToggle.addEventListener("change", () => {
-    currentConfig.wallpaper.enabled = wallpaperToggle.checked;
-    if (wallpaperToggle.checked && !currentConfig.wallpaper.url) {
-      setWallpaperMessage("Hãy dán URL rồi bấm Áp dụng hoặc chọn ảnh từ máy", true);
-    }
-    persistConfig(true);
-  });
-
-  function applyWallpaperUrlInput() {
-    const raw = wallpaperUrl.value.trim();
-    if (!raw) {
-      currentConfig.wallpaper.url = "";
-      currentConfig.wallpaper.enabled = false;
-      wallpaperToggle.checked = false;
-      wallpaperPreview.removeAttribute("src");
-      wallpaperPreviewWrap.classList.remove("has-img");
-      setWallpaperMessage("");
-      persistConfig(true);
-      return;
-    }
-    const safe = sanitizeImageUrl(raw);
-    if (!safe) {
-      setWallpaperMessage("URL phải bắt đầu bằng https:// hoặc http://", true);
-      return;
-    }
-    currentConfig.enabled = true;
-    globalToggle.checked = true;
-    controlsWrap.classList.remove("is-disabled");
-    currentConfig.wallpaper.url = safe;
-    currentConfig.wallpaper.enabled = true;
-    wallpaperToggle.checked = true;
-    wallpaperPreview.src = safe;
-    wallpaperPreviewWrap.classList.add("has-img");
-    setWallpaperMessage("Đã áp dụng ảnh từ URL");
-    persistConfig(true, "Đã áp dụng ảnh nền khung chat");
-  }
-
-  applyWallpaperUrlBtn.addEventListener("click", applyWallpaperUrlInput);
-  wallpaperUrl.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      applyWallpaperUrlInput();
-    }
-  });
-  wallpaperUrl.addEventListener("change", applyWallpaperUrlInput);
-
-  openPickerBtn.addEventListener("click", () => {
+  function openImagePickerWindow() {
     if (chrome.windows && chrome.windows.create) {
       chrome.windows.create({
         url: chrome.runtime.getURL("picker.html"),
@@ -732,7 +732,10 @@
     } else if (chrome.tabs && chrome.tabs.create) {
       chrome.tabs.create({ url: chrome.runtime.getURL("picker.html") });
     }
-  });
+  }
+
+  openPickerBtn.addEventListener("click", openImagePickerWindow);
+  changeWallpaperBtn.addEventListener("click", openImagePickerWindow);
 
   // Also support direct Ctrl+V pasting an image right inside the popup
   window.addEventListener("paste", async (e) => {
@@ -749,7 +752,7 @@
           currentConfig.wallpaper.url = dataUrl;
           currentConfig.wallpaper.enabled = true;
           renderState();
-          persistConfig(true, "Đã áp dụng ảnh dán cho khung chat");
+          persistConfig(true, "Đã áp dụng ảnh nền cho khung chat");
         } catch (err) {
           setWallpaperMessage(err.message || "Lỗi xử lý ảnh", true);
         }
@@ -761,13 +764,8 @@
   clearWallpaperBtn.addEventListener("click", () => {
     currentConfig.wallpaper.url = "";
     currentConfig.wallpaper.enabled = false;
-    wallpaperToggle.checked = false;
-    wallpaperUrl.value = "";
-    wallpaperUrl.placeholder = "Dán URL ảnh (https://...)";
-    wallpaperPreview.removeAttribute("src");
-    wallpaperPreviewWrap.classList.remove("has-img");
-    setWallpaperMessage("Đã xóa ảnh nền riêng");
-    persistConfig(true);
+    renderState();
+    persistConfig(true, "Đã xóa ảnh nền khung chat riêng");
   });
 
   wallpaperOverlay.addEventListener("input", () => {
@@ -777,10 +775,26 @@
     persistConfig(false);
   });
 
+  // Live sync wallpaper thumbnail if user selects/clears an image in picker.html
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "local") return;
+    if (!Object.prototype.hasOwnProperty.call(changes, STORAGE_KEY)) return;
+    const next = mergeConfig(changes[STORAGE_KEY].newValue);
+    if (
+      next.wallpaper.url !== currentConfig.wallpaper.url ||
+      next.wallpaper.enabled !== currentConfig.wallpaper.enabled
+    ) {
+      currentConfig.wallpaper = next.wallpaper;
+      renderWallpaperSlot();
+    }
+  });
+
   // Initialize
   populateEffectOptions();
-  chrome.storage.local.get([STORAGE_KEY], (result) => {
-    currentConfig = mergeConfig(result[STORAGE_KEY]);
-    renderState();
+  detectActiveSocchatMode().finally(() => {
+    chrome.storage.local.get([STORAGE_KEY], (result) => {
+      currentConfig = mergeConfig(result[STORAGE_KEY]);
+      renderState();
+    });
   });
 })();

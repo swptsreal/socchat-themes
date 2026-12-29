@@ -29,7 +29,7 @@ SocChat Theme & Effects giúp làm mới giao diện web SocChat (socchat.vn) v�
 • Thanh chỉnh độ rõ họa tiết 2D (20%–100%).
 • Tùy chỉnh chu kỳ hiệu ứng sự kiện (1 / 3 / 5 / 10 / 15 / 30 phút hoặc tắt tự động) kèm nút Chạy thử ngay.
 • Chọn phạm vi hiệu ứng (Toàn trang hoặc Chỉ khung chat) và mật độ (Nhẹ / Vừa / Sinh động).
-• Hỗ trợ đặt ảnh nền khung chat riêng (dán URL, tải ảnh từ máy tính hoặc Ctrl+V) và chỉnh màu từng thành phần riêng lẻ.
+• Hỗ trợ đặt ảnh nền khung chat riêng (chọn ảnh từ máy tính hoặc Ctrl+V) kèm xem trước và chỉnh màu từng thành phần riêng lẻ.
 
 🔒 RIÊNG TƯ & NHẸ NHÀNG
 • 100% mã nguồn và họa tiết vector 2D chạy cục bộ, không gửi dữ liệu ra máy chủ ngoài.
@@ -99,4 +99,4 @@ Chạy lệnh PowerShell sau tại `D:\consoc\socchat-chrome-ext`:
   ```powershell
   .\scripts\pack-store.ps1 -ProdOnly
   ```
-File zip thành phẩm nằm tại `dist\socchat-theme-effects-v2.0.0.zip` (hoặc `-prod.zip`).
+File zip thành phẩm nằm tại `dist\socchat-theme-effects-v2.0.1.zip` (hoặc `-prod.zip`).
